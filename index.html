@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>El Arte del Tarot – Tarot de Marsella Restaurado</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0a0612 0%, #110d1e 40%, #0d0a18 70%, #08060f 100%);
+    font-family: Georgia, 'Times New Roman', serif;
+    color: #e8d5b0;
+    position: relative;
+    overflow-x: hidden;
+  }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #0a0612; }
+  ::-webkit-scrollbar-thumb { background: #3a2a10; border-radius: 3px; }
+
+  @keyframes twinkle {
+    from { opacity: 0.1; transform: scale(0.8); }
+    to   { opacity: 0.9; transform: scale(1.2); }
+  }
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Stars ── */
+  #stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .star {
+    position: absolute; border-radius: 50%;
+    background: #f0e0c0;
+    animation: twinkle ease-in-out infinite alternate;
+  }
+
+  /* ── Gold top bar ── */
+  #topbar {
+    position: fixed; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, transparent, #c9a84c, #f0d080, #c9a84c, transparent);
+    z-index: 200;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 3px; left: 0; right: 0; z-index: 199;
+    background: rgba(8,5,15,0.93);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(201,168,76,0.25);
+  }
+  .nav-inner {
+    max-width: 1100px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 56px; padding: 0 20px;
+  }
+  .nav-logo { display: flex; align-items: center; gap: 10px; }
+  .nav-logo span:first-child { font-size: 22px; filter: drop-shadow(0 0 6px #c9a84c); }
+  .nav-logo span:last-child { font-size: 11px; letter-spacing: 3px; color: #c9a84c; text-transform: uppercase; font-weight: bold; }
+  .nav-links { display: flex; gap: 4px; flex-wrap: wrap; }
+  .nav-btn {
+    background: transparent; border: 1px solid transparent;
+    color: #b0a090; padding: 6px 11px; border-radius: 4px; cursor: pointer;
+    font-size: 11px; letter-spacing: 1px; text-transform: uppercase;
+    font-family: Georgia, serif; transition: all .2s;
+  }
+  .nav-btn:hover { color: #c9a84c; border-color: rgba(201,168,76,0.3); }
+  .nav-btn.active {
+    background: rgba(201,168,76,0.15); border-color: rgba(201,168,76,0.5); color: #c9a84c;
+  }
+
+  /* ── MAIN ── */
+  main { position: relative; z-index: 1; padding-top: 70px; padding-bottom: 80px; }
+
+  /* ── SECTIONS ── */
+  .section { display: none; animation: fadeIn .4s ease both; }
+  .section.active { display: block; }
+
+  /* ── CONTAINERS ── */
+  .container { max-width: 820px; margin: 0 auto; padding: 40px 20px; }
+  .container-wide { max-width: 1100px; margin: 0 auto; padding: 40px 20px; }
+
+  /* ── SECTION HEADER ── */
+  .sec-header { text-align: center; margin-bottom: 40px; }
+  .sec-header .icon { font-size: 36px; margin-bottom: 12px; filter: drop-shadow(0 0 10px rgba(201,168,76,.5)); display:block; }
+  .sec-header h2 {
+    font-size: clamp(22px,4vw,36px);
+    background: linear-gradient(180deg,#f0d9a0 0%,#c9a84c 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    letter-spacing: 3px; margin-bottom: 10px;
+  }
+  .sec-header p { color: #8a7a6a; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; }
+  .sec-divider {
+    width: 80px; height: 1px;
+    background: linear-gradient(90deg,transparent,#c9a84c,transparent);
+    margin: 16px auto 0;
+  }
+
+  /* ── CARDS / BLOCKS ── */
+  .info-block {
+    border-radius: 6px; padding: 20px 24px; margin-bottom: 20px;
+  }
+  .info-block h3 { font-size: 14px; letter-spacing: 1px; margin-bottom: 10px; }
+  .info-block p { color: #b8a888; font-size: 14px; line-height: 1.9; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap: 14px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap: 16px; }
+
+  /* ── ARCANOS GRID ── */
+  #arcanos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(148px,1fr));
+    gap: 12px; margin-bottom: 40px;
+  }
+  .arcano-card {
+    background: linear-gradient(135deg,rgba(20,12,30,.9),rgba(10,8,18,.95));
+    border: 1px solid rgba(201,168,76,.18); border-radius: 8px;
+    padding: 18px 12px; cursor: pointer; transition: all .3s;
+    text-align: center; width: 100%;
+    font-family: Georgia, serif;
+  }
+  .arcano-card:hover { border-color: rgba(201,168,76,.45); transform: translateY(-2px); }
+  .arcano-card.open {
+    background: linear-gradient(135deg,rgba(201,168,76,.2),rgba(201,168,76,.07));
+    box-shadow: 0 0 16px rgba(201,168,76,.18);
+  }
+  .arcano-num { font-size: 11px; letter-spacing: 2px; margin-bottom: 8px; }
+  .arcano-name { font-size: 11px; color: #e0d0b0; letter-spacing: .5px; line-height: 1.4; }
+  .arcano-sig { margin-top: 10px; font-size: 11px; color: #c0b090; line-height: 1.7; text-align: left; display: none; }
+  .arcano-card.open .arcano-sig { display: block; }
+
+  /* ── TIMELINE ── */
+  .timeline-item {
+    display: flex; gap: 18px; align-items: flex-start;
+    background: rgba(201,168,76,.04); border: 1px solid rgba(201,168,76,.15);
+    border-radius: 6px; padding: 14px 18px; margin-bottom: 14px;
+  }
+  .timeline-year {
+    min-width: 54px; height: 54px; border-radius: 50%;
+    background: rgba(201,168,76,.12); border: 1px solid rgba(201,168,76,.4);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; color: #c9a84c; letter-spacing: .5px; text-align: center;
+    flex-shrink: 0;
+  }
+  .timeline-text { color: #c0b090; font-size: 14px; line-height: 1.8; margin: 0; }
+
+  /* ── PALO CARDS ── */
+  .palo-card { border-radius: 8px; padding: 20px 16px; }
+  .palo-icon { font-size: 30px; margin-bottom: 10px; display: block; }
+  .palo-name { font-size: 14px; letter-spacing: 3px; font-weight: bold; margin-bottom: 10px; display: block; }
+  .palo-desc { color: #b0a090; font-size: 13px; line-height: 1.8; }
+
+  /* ── NUMERO ROW ── */
+  .num-row {
+    display: flex; gap: 14px; align-items: center;
+    background: rgba(201,168,76,.04); border-radius: 6px; padding: 10px 14px; margin-bottom: 10px;
+  }
+  .num-circle {
+    min-width: 34px; height: 34px; border-radius: 50%;
+    background: rgba(201,168,76,.15); border: 1px solid rgba(201,168,76,.4);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; color: #c9a84c; font-weight: bold; flex-shrink: 0;
+  }
+  .num-desc { color: #b8a888; font-size: 13px; line-height: 1.7; }
+
+  /* ── HONOR CARDS ── */
+  .honor-card {
+    background: rgba(138,180,201,.06); border: 1px solid rgba(138,180,201,.15);
+    border-radius: 8px; padding: 18px 14px; text-align: center;
+  }
+  .honor-icon { font-size: 26px; margin-bottom: 8px; display: block; }
+  .honor-title { color: #8ab4c9; font-size: 12px; letter-spacing: 2px; margin-bottom: 8px; display: block; }
+  .honor-desc { color: #a09080; font-size: 12px; line-height: 1.7; }
+
+  /* ── TIRAJES ACCORDION ── */
+  .tiraje-item {
+    background: linear-gradient(135deg,rgba(201,168,76,.07),rgba(201,168,76,.02));
+    border: 1px solid rgba(201,168,76,.2); border-radius: 10px;
+    overflow: hidden; margin-bottom: 18px;
+  }
+  .tiraje-btn {
+    width: 100%; background: transparent; border: none;
+    padding: 18px 22px; cursor: pointer; text-align: left;
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: Georgia, serif;
+  }
+  .tiraje-num {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: rgba(201,168,76,.2); border: 1px solid rgba(201,168,76,.5);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 13px; color: #c9a84c; font-weight: bold; flex-shrink: 0; margin-right: 12px;
+  }
+  .tiraje-title { font-size: 15px; color: #e0d0b0; letter-spacing: 1px; }
+  .tiraje-subtitle { font-size: 12px; color: #8a7a6a; margin-top: 4px; }
+  .tiraje-arrow { color: #c9a84c; font-size: 22px; flex-shrink: 0; margin-left: 14px; transition: transform .3s; }
+  .tiraje-body { display: none; padding: 0 22px 18px; border-top: 1px solid rgba(201,168,76,.15); margin-top: 0; padding-top: 14px; }
+  .tiraje-body.open { display: block; }
+  .tiraje-paso { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 8px; }
+  .tiraje-paso-bullet { color: #c9a84c; font-size: 12px; margin-top: 3px; flex-shrink: 0; }
+  .tiraje-paso-text { color: #b8a888; font-size: 13px; line-height: 1.8; }
+
+  /* ── ARTE cards ── */
+  .arte-card {
+    border-radius: 8px; padding: 20px 22px; margin-bottom: 16px;
+    background: linear-gradient(135deg,rgba(196,122,122,.07),rgba(196,122,122,.02));
+    border: 1px solid rgba(196,122,122,.2);
+  }
+  .arte-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .arte-icon { font-size: 22px; }
+  .arte-title { color: #c47a7a; font-size: 14px; letter-spacing: 1px; }
+  .arte-text { color: #b0a090; font-size: 14px; line-height: 1.9; }
+
+  /* ── HOME ── */
+  .home-hero { text-align: center; padding: 60px 20px 20px; animation: fadeDown 1s ease both; }
+  .home-glyph { font-size: 60px; margin-bottom: 16px; filter: drop-shadow(0 0 20px rgba(201,168,76,.6)); display: block; }
+  .home-badge {
+    display: inline-block;
+    background: linear-gradient(135deg,rgba(201,168,76,.12),rgba(201,168,76,.04));
+    border: 1px solid rgba(201,168,76,.35); border-radius: 2px;
+    padding: 4px 20px; letter-spacing: 5px; font-size: 11px; color: #c9a84c;
+    text-transform: uppercase; margin-bottom: 24px;
+  }
+  .home-h1 {
+    font-size: clamp(32px,6vw,58px);
+    background: linear-gradient(180deg,#f0d9a0 0%,#c9a84c 60%,#8a6a20 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    line-height: 1.15; letter-spacing: 2px; margin-bottom: 8px;
+  }
+  .home-h2 { font-size: clamp(13px,2.5vw,19px); color: #9a8878; letter-spacing: 4px; font-weight: normal; margin-bottom: 32px; text-transform: uppercase; }
+  .home-intro { font-size: 15px; line-height: 1.9; color: #c0b090; max-width: 600px; margin: 0 auto 40px; }
+  .home-quote {
+    background: linear-gradient(135deg,rgba(201,168,76,.08),rgba(138,180,201,.06));
+    border: 1px solid rgba(201,168,76,.2); border-left: 3px solid #c9a84c;
+    border-radius: 4px; padding: 22px 30px; margin: 0 auto 48px; max-width: 700px; text-align: left;
+  }
+  .home-quote p { font-size: 14px; line-height: 1.9; color: #c0b090; font-style: italic; margin: 0; }
+  .home-quote cite { font-size: 11px; color: #c9a84c; margin-top: 10px; display: block; letter-spacing: 2px; }
+  .home-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(160px,1fr)); gap: 14px; max-width: 900px; margin: 0 auto; }
+  .home-card {
+    background: rgba(201,168,76,.06); border: 1px solid rgba(201,168,76,.2);
+    border-radius: 8px; padding: 20px 12px; cursor: pointer;
+    color: #c9a84c; transition: all .3s;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-family: Georgia, serif;
+  }
+  .home-card:hover { background: rgba(201,168,76,.13); transform: translateY(-3px); }
+  .home-card span:first-child { font-size: 28px; }
+  .home-card span:last-child { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; }
+
+  /* ── FEATURE GRID (restauracion) ── */
+  .feat-card {
+    background: linear-gradient(135deg,rgba(201,168,76,.07),rgba(201,168,76,.02));
+    border: 1px solid rgba(201,168,76,.2); border-radius: 8px; padding: 20px 22px;
+    margin-bottom: 16px;
+  }
+  .feat-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .feat-icon { font-size: 22px; }
+  .feat-title { color: #c9a84c; font-size: 15px; letter-spacing: 1px; }
+  .feat-text { color: #b8a888; font-size: 14px; line-height: 1.9; }
+
+  /* ── STUDY CARDS ── */
+  .study-card {
+    background: rgba(138,180,201,.06); border: 1px solid rgba(138,180,201,.2);
+    border-radius: 8px; padding: 20px;
+  }
+  .study-icon { font-size: 22px; margin-bottom: 10px; display: block; }
+  .study-title { color: #8ab4c9; font-size: 13px; letter-spacing: 1px; margin-bottom: 10px; display: block; }
+  .study-text { color: #b0a090; font-size: 13px; line-height: 1.8; }
+
+  /* ── QUOTE BLOCK ── */
+  .final-quote {
+    background: linear-gradient(135deg,rgba(201,168,76,.12),rgba(201,168,76,.04));
+    border: 1px solid rgba(201,168,76,.3); border-radius: 8px; padding: 28px 30px;
+    text-align: center; margin-top: 40px;
+  }
+  .final-quote .glyph { font-size: 18px; color: #c9a84c; letter-spacing: 4px; margin-bottom: 16px; display: block; }
+  .final-quote p { font-size: 13px; line-height: 2; color: #d0c0a0; font-style: italic; max-width: 600px; margin: 0 auto 14px; }
+  .final-quote cite { font-size: 11px; color: #c9a84c; letter-spacing: 3px; }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative; z-index: 2;
+    border-top: 1px solid rgba(201,168,76,.2);
+    background: rgba(5,3,10,.97);
+    padding: 32px 20px; text-align: center;
+  }
+  .footer-glyph { font-size: 22px; color: #c9a84c; letter-spacing: 4px; margin-bottom: 16px; filter: drop-shadow(0 0 8px rgba(201,168,76,.4)); display: block; }
+  .footer-badge {
+    display: inline-block;
+    background: linear-gradient(135deg,rgba(201,168,76,.12),rgba(201,168,76,.04));
+    border: 1px solid rgba(201,168,76,.35); border-radius: 4px;
+    padding: 6px 22px; letter-spacing: 3px; font-size: 10px; color: #c9a84c;
+    text-transform: uppercase; margin-bottom: 16px;
+  }
+  .footer-name {
+    font-size: clamp(18px,3.5vw,28px);
+    background: linear-gradient(135deg,#f0d9a0,#c9a84c,#8a6a20);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    letter-spacing: 2px; margin-bottom: 8px; display: block;
+  }
+  .footer-role { font-size: 13px; color: #8a7a6a; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 20px; display: block; }
+  .footer-copy { font-size: 11px; color: #4a3a2a; line-height: 1.8; }
+
+  @media (max-width: 600px) {
+    .nav-links { display: none; }
+    #mobile-menu-btn { display: flex; }
+    .nav-inner { justify-content: space-between; }
+  }
+  #mobile-menu-btn {
+    display: none; background: transparent; border: 1px solid rgba(201,168,76,.3);
+    color: #c9a84c; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 16px;
+  }
+  #mobile-menu {
+    display: none; position: fixed; top: 59px; left: 0; right: 0; z-index: 198;
+    background: rgba(8,5,15,.97); border-bottom: 1px solid rgba(201,168,76,.2);
+    padding: 12px 16px; flex-direction: column; gap: 6px;
+  }
+  #mobile-menu.open { display: flex; }
+  #mobile-menu .nav-btn { text-align: left; padding: 10px 14px; }
+</style>
+</head>
+<body>
+
+<div id="topbar"></div>
+
+<!-- Stars -->
+<div id="stars"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <div class="nav-logo">
+      <span>✦</span>
+      <span>Tarot de Marsella</span>
+    </div>
+    <div class="nav-links" id="nav-links">
+      <button class="nav-btn active" onclick="showSection(0)">Inicio</button>
+      <button class="nav-btn" onclick="showSection(1)">Origen</button>
+      <button class="nav-btn" onclick="showSection(2)">Restauración</button>
+      <button class="nav-btn" onclick="showSection(3)">Arcanos Mayores</button>
+      <button class="nav-btn" onclick="showSection(4)">Arcanos Menores</button>
+      <button class="nav-btn" onclick="showSection(5)">Tirajes</button>
+      <button class="nav-btn" onclick="showSection(6)">Arte de Leer</button>
+    </div>
+    <button id="mobile-menu-btn" onclick="toggleMobile()">☰</button>
+  </div>
+</nav>
+<div id="mobile-menu">
+  <button class="nav-btn" onclick="showSection(0);toggleMobile()">Inicio</button>
+  <button class="nav-btn" onclick="showSection(1);toggleMobile()">Origen</button>
+  <button class="nav-btn" onclick="showSection(2);toggleMobile()">Restauración</button>
+  <button class="nav-btn" onclick="showSection(3);toggleMobile()">Arcanos Mayores</button>
+  <button class="nav-btn" onclick="showSection(4);toggleMobile()">Arcanos Menores</button>
+  <button class="nav-btn" onclick="showSection(5);toggleMobile()">Tirajes</button>
+  <button class="nav-btn" onclick="showSection(6);toggleMobile()">Arte de Leer</button>
+</div>
+
+<main>
+
+  <!-- ===== INICIO ===== -->
+  <section class="section active" id="sec-0">
+    <div class="home-hero">
+      <span class="home-glyph">☽ ✦ ☾</span>
+      <span class="home-badge">Arte Sagrado · Guía Interactiva</span>
+      <h1 class="home-h1">EL ARTE DEL TAROT</h1>
+      <h2 class="home-h2">Tarot de Marsella Restaurado</h2>
+      <p class="home-intro">
+        Una guía interactiva basada en el texto de <em style="color:#c9a84c">Alejandro Jodorowsky</em>
+        sobre el Tarot de Marsella Restaurado. Explora su origen, los Arcanos Mayores y Menores,
+        los tirajes clásicos y el Arte de Leer.
+      </p>
+      <div class="home-quote">
+        <p>"Es una obra monumental y singular, simple y fuerte como la arquitectura de las pirámides, durable en consecuencia como ellas; libro que resume toda la ciencia… la obra maestra quizás del espíritu humano."</p>
+        <cite>— ELIPHAS LEVY, 1854</cite>
+      </div>
+      <div class="home-grid">
+        <button class="home-card" onclick="showSection(1)"><span>📜</span><span>Origen</span></button>
+        <button class="home-card" onclick="showSection(2)"><span>🔮</span><span>Restauración</span></button>
+        <button class="home-card" onclick="showSection(3)"><span>✨</span><span>Arcanos Mayores</span></button>
+        <button class="home-card" onclick="showSection(4)"><span>🃏</span><span>Arcanos Menores</span></button>
+        <button class="home-card" onclick="showSection(5)"><span>⭕</span><span>Tirajes</span></button>
+        <button class="home-card" onclick="showSection(6)"><span>🎭</span><span>Arte de Leer</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ORIGEN ===== -->
+  <section class="section" id="sec-1">
+    <div class="container">
+      <div class="sec-header">
+        <span class="icon">📜</span>
+        <h2>Origen del Tarot</h2>
+        <p>Historia y misterio de su creación</p>
+        <div class="sec-divider"></div>
+      </div>
+      <div id="timeline"></div>
+      <div class="info-block" style="background:linear-gradient(135deg,rgba(138,180,201,.09),rgba(138,180,201,.03));border:1px solid rgba(138,180,201,.25);border-left:3px solid #8ab4c9;margin-top:8px">
+        <h3 style="color:#8ab4c9">¿Quién creó el Tarot?</h3>
+        <p>Nadie sabe quién inventó el Tarot, ni dónde, ni cuándo. El tiempo necesario para la creación de una obra tan monumental implica que fue construida en el secreto de varios cientos de años. Es la obra de un espíritu superior, individual o colectivo, que posee un conocimiento matemático, geométrico, científico y arquitectural infinitamente superior a su época.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== RESTAURACION ===== -->
+  <section class="section" id="sec-2">
+    <div class="container">
+      <div class="sec-header">
+        <span class="icon">🔮</span>
+        <h2>La Restauración</h2>
+        <p>El trabajo de Jodorowsky y Camoin</p>
+        <div class="sec-divider"></div>
+      </div>
+      <div class="info-block" style="background:linear-gradient(135deg,rgba(201,168,76,.1),rgba(201,168,76,.03));border:1px solid rgba(201,168,76,.3);border-left:3px solid #c9a84c">
+        <h3 style="color:#c9a84c">Encuentro Fundamental</h3>
+        <p>Después de haber estudiado el Tarot por más de cuarenta años, Alejandro Jodorowsky se encontró en París con Philippe Camoin, descendiente directo de la familia Camoin, último impresor marsellés del Tarot de Marsella. El origen de la fábrica remonta a 1760.</p>
+      </div>
+      <div id="feat-grid"></div>
+    </div>
+  </section>
+
+  <!-- ===== ARCANOS MAYORES ===== -->
+  <section class="section" id="sec-3">
+    <div class="container-wide">
+      <div class="sec-header">
+        <span class="icon">✨</span>
+        <h2>Los 22 Arcanos Mayores</h2>
+        <p>Haz clic en cada carta para revelar su significado</p>
+        <div class="sec-divider"></div>
+      </div>
+      <p style="text-align:center;color:#8a7a6a;font-size:13px;margin-bottom:28px;letter-spacing:1px">
+        El Tarot de Marsella se compone de EL LOCO (sin número) y XXI cartas numeradas en cifras romanas.
+      </p>
+      <div id="arcanos-grid"></div>
+
+      <h3 style="color:#c9a84c;font-size:16px;letter-spacing:2px;border-bottom:1px solid rgba(201,168,76,.2);padding-bottom:12px;margin-bottom:24px;margin-top:48px">✦ CÓMO ESTUDIAR LOS ARCANOS</h3>
+      <div class="grid-2" id="study-grid"></div>
+    </div>
+  </section>
+
+  <!-- ===== ARCANOS MENORES ===== -->
+  <section class="section" id="sec-4">
+    <div class="container">
+      <div class="sec-header">
+        <span class="icon">🃏</span>
+        <h2>Los Arcanos Menores</h2>
+        <p>Los cuatro palos y sus significaciones</p>
+        <div class="sec-divider"></div>
+      </div>
+      <div class="grid-4" id="palos-grid" style="margin-bottom:40px"></div>
+
+      <h3 style="color:#c9a84c;font-size:16px;letter-spacing:2px;border-bottom:1px solid rgba(201,168,76,.2);padding-bottom:12px;margin-bottom:20px">✦ EL SIGNIFICADO DE LOS NÚMEROS</h3>
+      <div id="nums-grid" style="margin-bottom:40px"></div>
+
+      <h3 style="color:#c9a84c;font-size:16px;letter-spacing:2px;border-bottom:1px solid rgba(201,168,76,.2);padding-bottom:12px;margin-bottom:20px">✦ LOS HONORES (FIGURAS DE LA CORTE)</h3>
+      <div class="grid-4" id="honores-grid"></div>
+    </div>
+  </section>
+
+  <!-- ===== TIRAJES ===== -->
+  <section class="section" id="sec-5">
+    <div class="container">
+      <div class="sec-header">
+        <span class="icon">⭕</span>
+        <h2>Los Tirajes Clásicos</h2>
+        <p>Las cuatro formas de consulta</p>
+        <div class="sec-divider"></div>
+      </div>
+      <p style="color:#8a7a6a;font-size:13px;text-align:center;margin-bottom:36px;line-height:1.9">
+        El estudiante debe aprender los tirajes clásicos, al igual que el aprendiz de pintor que pasa por la Academia de Bellas Artes. Luego, con la experiencia, crear su propia forma de lectura.
+      </p>
+      <div id="tirajes-container"></div>
+    </div>
+  </section>
+
+  <!-- ===== ARTE DE LEER ===== -->
+  <section class="section" id="sec-6">
+    <div class="container">
+      <div class="sec-header">
+        <span class="icon">🎭</span>
+        <h2>El Arte de Leer el Tarot</h2>
+        <p>La lectura libre o lectura artística</p>
+        <div class="sec-divider"></div>
+      </div>
+      <div class="info-block" style="background:linear-gradient(135deg,rgba(196,122,122,.09),rgba(196,122,122,.02));border:1px solid rgba(196,122,122,.25);border-left:3px solid #c47a7a">
+        <h3 style="color:#c47a7a">La Base Fundamental</h3>
+        <p>La base fundamental de la lectura del Tarot es la toma de conciencia. Es un Arte orientado hacia la curación. La persona que lee el Tarot debe ser honesta y nunca permitir la proyección de sus problemas sobre quien consulta.</p>
+      </div>
+      <div id="arte-grid"></div>
+      <div class="final-quote">
+        <span class="glyph">✦ ✦ ✦</span>
+        <p>"HAY QUE COMPRENDER QUE EL TAROT ES UN LENGUAJE Y QUE LOS ARCANOS SON UN ABECEDARIO. DE ACUERDO A SU UBICACIÓN, LAS CARTAS TRANSMITEN MENSAJES DISTINTOS. UNA CARTA PUEDE ADQUIRIR NO SOLAMENTE 2 SIGNIFICADOS, SINO 360 SEGÚN EL ÁNGULO QUE NOS ESTÁ MIRANDO."</p>
+        <cite>— ALEJANDRO JODOROWSKY</cite>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div style="max-width:700px;margin:0 auto">
+    <span class="footer-glyph">☽ ✦ ☾</span>
+    <div class="footer-badge">Guía Interactiva del Tarot de Marsella</div>
+    <span class="footer-name">Yonny Alberto Herrera Montoya</span>
+    <span class="footer-role">Tarotista</span>
+    <p class="footer-copy">
+      Basado en el texto de Alejandro Jodorowsky: "El Arte del Tarot – Tarot de Marsella Restaurado"<br>
+      © Todos los derechos reservados
+    </p>
+  </div>
+</footer>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────────
+
+const arcanosMayores = [
+  { num:"☽", name:"EL LOCO", sig:"Energía Original. Indefinición. Libertad. Locura. Caos. Nómada. Anarquía. Deseo. Dimensión Infinita. Aspiración a la luz y a la vida eterna. Búsqueda de la verdad. Profeta. Visionario.", color:"#c9a84c" },
+  { num:"I",    name:"EL MAGO",            sig:"Comienzo. Todo puede hacerse. Tomar su lugar. Hombre llamado a elevarse. Iniciado. Trabajo. Astucia. Arte de convencer. Espontaneidad. Voluntad de crear.", color:"#e2c275" },
+  { num:"II",   name:"LA PAPESA",          sig:"Madre divina. Acumulación. Virgen. Iglesia Oculta. Secreto conocido para quien lo sabe descifrar. Educación severa. Soledad. Silencio. Meditación. Celibato.", color:"#8ab4c9" },
+  { num:"III",  name:"LA EMPERATRIZ",      sig:"Impulso creador. Fecundidad. Bella mujer. Encarnada. Iniciativa. Gracia. Amante. Actividades productivas. Mano que toma. Mujer célebre.", color:"#c9a84c" },
+  { num:"IV",   name:"EL EMPERADOR",       sig:"Estabilidad. Padre dominador. Potencia. Base de toda construcción. Energía material. Apoyo. Personaje influyente. Poder sobre el mundo material.", color:"#e2c275" },
+  { num:"V",    name:"EL PAPA",            sig:"Mediador. Ideal. Sacerdote. Autoridad inspirada. Guía. Poder espiritual. Puente hacia lo sagrado. Fe. Santidad. Alianza. Ayuda a la humanidad.", color:"#f0d9a0" },
+  { num:"VI",   name:"EL ENAMORADO",       sig:"Unión. Llamado al amor. Alegría. Placer de hacer lo que se ama. Entusiasmo. Belleza. Elección. Tentación. Conflicto amoroso. Harmonía.", color:"#c47a7a" },
+  { num:"VII",  name:"EL CARRO",           sig:"Acción en el mundo. Viaje. Obra en movimiento viva y organizada. Triunfo. Amante. Conciencia del Cosmos. Talento. Conquista. Artista con éxito.", color:"#7a9fc4" },
+  { num:"VIII", name:"LA JUSTICIA",        sig:"Equilibrio universal. Pesar y cortar. Perfección. Rigor. Responsabilidad en la libertad. Razón y voluntad. Colaboración en la obra divina. Leyes cósmicas.", color:"#c4a97a" },
+  { num:"IX",   name:"EL EREMITA",         sig:"Avanza sin saber a donde va, pero va. Crisis. Duda y Superación. Prudencia. Sabiduría. Aclara el pasado. Terapeuta. Peregrinaje. Conocimiento de lo Oculto.", color:"#9a8db5" },
+  { num:"X",    name:"LA RUEDA DE FORTUNA",sig:"Fin de ciclo. Rueda universal de las leyes de la naturaleza. Necesidad de ayuda externa. Ciclo de muertes y renacimientos. Circulación. Alternancia.", color:"#c9a84c" },
+  { num:"XI",   name:"LA FUERZA",          sig:"Comienzo sobre otro plano. Espíritu que controla el deseo. Harmonía entre intelecto y sexualidad. Conquista por la seducción. Autodisciplina. Magnetismo.", color:"#c47a7a" },
+  { num:"XII",  name:"EL COLGADO",         sig:"Alto. Meditación. Feto. Gestación. Don de si. Prueba. Progreso impuesto por el dolor. Llegar al vacío mental. Espera y abnegación.", color:"#7a9fc4" },
+  { num:"XIII", name:"ARCANO SIN NOMBRE",  sig:"Transformación profunda. Revolución. Eliminación de todo lo que impide avanzar. Fin de una ilusión. Transmutación. Cataclismo. Cambios radicales.", color:"#7a7a7a" },
+  { num:"XIV",  name:"TEMPERANZA",         sig:"Curación. Ángel guardián. Moderación. Equilibrio. Reciprocidad. Circulación interna. Harmonía. Comunicación. Purificación del alma. Elixir de la vida.", color:"#8ab4c9" },
+  { num:"XV",   name:"EL DIABLO",          sig:"Animalidad. Fuerzas sexuales. Gran creatividad. Atadura. Trabajo sobre la materia. Pasión. Inconsciente. Tentación. Fermentación. Dominación egocéntrica.", color:"#c47a4a" },
+  { num:"XVI",  name:"LA TORRE ABOLIDA",   sig:"Lo que estaba escondido sale al exterior. Alegría. Danzar alrededor del templo. Fuerza divina. Trueno. Ruina. Catástrofe. Ruptura de límites. Iluminación.", color:"#c9a84c" },
+  { num:"XVII", name:"LA ESTRELLA",        sig:"Don de si al mundo. Recepción mediumínica. Ayuda providencial. Amor universal. Gracia. Musa. Acción altruista. Mujer realizada. Paz. Harmonía. Música.", color:"#f0d9a0" },
+  { num:"XVIII",name:"LA LUNA",            sig:"Arquetipo maternal. Madre cósmica. La feminidad. Intuición profunda. Sueño. El inconsciente. Ilusiones. Soledad. Noche. Tristeza. Estancamiento.", color:"#9a8db5" },
+  { num:"XIX",  name:"EL SOL",             sig:"Arquetipo paternal. Padre cósmico. Amor fraternal. Construcción de una obra común. Éxito. Felicidad. Luz. Pareja iniciática. Riqueza. Gloria. Solidaridad.", color:"#e2c275" },
+  { num:"XX",   name:"EL JUICIO",          sig:"Deseo irresistible. Llamado de lo divino. Resurrección. Anuncio. Mensaje. Renovación. Nacimiento a una conciencia superior. Despertar. Revelación. Fe.", color:"#c9a84c" },
+  { num:"XXI",  name:"EL MUNDO",           sig:"Realización en el mundo. Las cuatro energías y la quinta esencia. Centro cósmico. Reputación. Alma universal. Realización de la unidad. Danza creativa. Huevo cósmico.", color:"#8ab4c9" },
+];
+
+const timeline = [
+  { year:"1376", text:"Primera prohibición certificada del juego de cartas en Bern, Suiza." },
+  { year:"1377", text:"El monje alemán Johannes menciona un juego de cartas que vio en Suiza." },
+  { year:"1378", text:"Aparición del juego de cartas en España." },
+  { year:"1392", text:"Se pagan 56 sols a Jacquemin Gringonneur de París para pintar tres juegos de cartas en dorado para Carlos VI." },
+  { year:"1457", text:"San Antonio, en su 'Tratado de Teología', hace referencia al Tarot." },
+  { year:"1500", text:"Un manuscrito latín 'Sermones de ludo cum aliis' contiene la lista de los Arcanos Mayores." },
+  { year:"1781", text:"Court de Gebelin redescubre el Tarot de Marsella y lo presenta en el 'Mundo Primitivo', atribuyéndole un origen egipcio." },
+  { year:"1760", text:"Nicolás Conver graba el más célebre Tarot de Marsella, reeditado en 1965 por la Casa Camoin." },
+];
+
+const feats = [
+  { icon:"🔍", title:"Estudio comparativo", text:"Estudiaron y compararon por computadora innumerables versiones: el Tarot de Nicolás Conver, el de Dodal, Francisco Tourcaty, Fautrier, Jean-Pierre Payen, Suzanne Bernardin, el de Besançon de Lequart, entre otros." },
+  { icon:"🎨", title:"Los colores del Tarot", text:"Se encuentran diez colores en el Tarot Restaurado: Blanco, Azul Claro, Azul Profundo, Amarillo Claro, Amarillo Profundo, Carne, Verde Claro, Verde Profundo, Rojo y Negro. Los tres colores de la Obra Alquímica son: Blanco, Negro y Rojo." },
+  { icon:"📐", title:"La geometría sagrada", text:"El Tarot está dibujado al interior de un rectángulo llamado 'doble cuadrado' o rectángulo de la Génesis. Esta figura geométrica lleva directamente al Número de Oro. Existe una grilla geométrica invisible de 78 geometrías que refleja el significado de las 78 cartas visibles." },
+  { icon:"⚖️", title:"La asimetría como lenguaje", text:"El Tarot rechaza constantemente la simetría: jamás el lado derecho es parecido al izquierdo. Los 'errores' repetidos sistemáticamente adquieren un sentido: ciertos personajes no tienen más que 4 dedos, falta un pie en la mesa del Mago, los platillos de la balanza de La Justicia son de tamaño diferente." },
+  { icon:"🌐", title:"Una obra total", text:"Todo confirma que los 78 Arcanos fueron creados por una sola mente, individual o colectiva. Las 78 cartas pueden organizarse como un rompecabezas para formar un dibujo unitario, un MANDALA donde el centro podría ser el Arcano del Mundo." },
+];
+
+const palos = [
+  { icon:"🪄", name:"BASTOS",  color:"#c4793a", desc:"La fuerza primordial instintiva, creadora, sexual. El trabajo del leñador, del obrero. Espíritu de empresa, deseo, autoridad, agresión primaria, masculinidad." },
+  { icon:"⚔️", name:"ESPADAS", color:"#8ab4c9", desc:"El Verbo, la fuerza intelectual, el trabajo espiritual. La actividad del Guerrero. Elegancia, inteligencia, riqueza espiritual, valor, ambición, justicia, conciencia." },
+  { icon:"🏆", name:"COPAS",   color:"#c47a7a", desc:"La intuición, la vida afectiva, la fe. La actividad del orfebre. Amor, bondad, generosidad, amargura, misericordia, alegría, optimismo, pasiones." },
+  { icon:"⭕", name:"OROS",    color:"#c9a84c", desc:"La realización física, material. La actividad del Comerciante. Consciente e inconsciente se unen. Trabajo material y del yoga, compromiso, unión." },
+];
+
+const nums = [
+  { n:"2",  desc:"Inactividad de las fuerzas latentes. Fuerzas en gestación." },
+  { n:"3",  desc:"Acción incontrolable, explosión de energía." },
+  { n:"4",  desc:"Estabilidad, equilibrio." },
+  { n:"5",  desc:"Enriquecimiento, ascenso del mundo material al espiritual." },
+  { n:"6",  desc:"Equilibrio adquirido, belleza." },
+  { n:"7",  desc:"Explosión en acción realizada, controlada y espiritual." },
+  { n:"8",  desc:"Realización estable, completa." },
+  { n:"9",  desc:"Rompe el ciclo, da nueva vida, transforma el círculo en espiral." },
+  { n:"10", desc:"Carta andrógina que sublima el valor de su palo para trasmutarlo en la serie siguiente." },
+];
+
+const honores = [
+  { icon:"🌱", title:"LAS JOTAS",     desc:"Fuerzas latentes portadoras de duda. No saben qué camino seguir, cuál acción emprender." },
+  { icon:"👸", title:"LAS REINAS",    desc:"Poseen sus símbolos pero no los entregan, preocupadas de conocerlos." },
+  { icon:"👑", title:"LOS REYES",     desc:"Dominan sus símbolos y no los comparten más que en su reino." },
+  { icon:"🏇", title:"LOS CABALLEROS",desc:"Proyectan sus símbolos y los ponen en relación con otros reinos. Son mensajeros." },
+];
+
+const tirajes = [
+  { nombre:"TIRAJE REDUCIDO", desc:"Se utilizan solamente los 22 Arcanos Mayores. Se tiran 4 cartas en cruz.", pasos:[
+    "1ª carta (izquierda): Lo que interesa directamente al consultante.",
+    "2ª carta (frente): Lo exterior al consultante, el rol de su ambiente.",
+    "3ª carta (arriba): Acción de las fuerzas superiores, conciliando las dos primeras.",
+    "4ª carta (abajo): El resultado final.",
+    "Síntesis: suma los números de las 4 cartas y coloca la carta correspondiente en el centro.",
+  ]},
+  { nombre:"TIRAJE MEDIO", desc:"Se tiran 12 cartas dispuestas en medio círculo, interpretadas de izquierda a derecha.", pasos:[
+    "Disponer 12 cartas en semicírculo.",
+    "Interpretar de izquierda a derecha.",
+    "Para esclarecer, tirar 12 cartas nuevas como soporte, partiendo del centro hacia la derecha.",
+    "Cada carta nueva completa el sentido de la que le sirve de soporte.",
+  ]},
+  { nombre:"TIRAJE COMPLETO", desc:"Utiliza las leyes del horóscopo. Se dispone sobre un círculo completo dividido en 12 casas.", pasos:[
+    "Casa 1: Estado físico y psíquico del consultante.",
+    "Casa 2: Sus bienes.",
+    "Casa 3: Ambiente familiar.",
+    "Casa 4: Bienes materiales.",
+    "Casa 5: Hijos, afectos.",
+    "Casa 6: Servidores, enfermedades.",
+    "Casa 7: Cónyuge, comensales.",
+    "Casa 8: Muerte, herencias.",
+    "Casa 9: Religión.",
+    "Casa 10: Situación.",
+    "Casa 11: Amigos, apoyos.",
+    "Casa 12: Pruebas.",
+  ]},
+  { nombre:"TIRAJE TOTAL", desc:"Las 78 cartas dispuestas en 6 ciclos de 12, con residuo de 6 cartas en casas alternadas.", pasos:[
+    "Disponer las 12 primeras cartas en 12 casas, sin detenerse en las mayores.",
+    "Recomenzar hasta acabar el juego completo.",
+    "Resultan 6 ciclos de 12 cartas y un residuo de 6.",
+    "El residuo se dispone en una casa sobre dos, comenzando por la casa 1.",
+    "Casa 1: 7 cartas. Casa 2: 6. Casa 3: 7. Y así consecutivamente.",
+    "Interpretar yendo de la primera a la última carta de cada casa.",
+  ]},
+];
+
+const arteItems = [
+  { icon:"🙏", title:"La Consagración del Tarot", text:"Las 78 cartas recién compradas no tienen valor sagrado. Para activarlas: acariciarlas incesantemente, pasarlas sobre cada parte del cuerpo, respirar su esencia, soplar sobre ellas. Dormir con cada carta una por una durante 78 noches. Llevar el Tarot siempre cerca del corazón." },
+  { icon:"🤝", title:"El Encuentro con el Consultante", text:"El Lector puede 'leer' antes de usar el Tarot. El Consultante revela su personalidad por su postura, voz, palabras, olor, aura. Presionando sus manos, el Lector establece un contacto corporal que le permite penetrar más fácilmente en su alma." },
+  { icon:"🌀", title:"El Despliegue de las Cartas", text:"El lector golpea las cartas de forma artística, capturando la energía del momento. Las despliega dando las figuras contra el tapiz. Los Arcanos crean formas caóticas, geométricas o figurativas: un mandala, un árbol, un animal. Dos cartas cruzadas revelan un conflicto." },
+  { icon:"🗺️", title:"El Lenguaje del Espacio", text:"Las cartas cerca del consultante representan su nacimiento e infancia. Las más alejadas simbolizan el futuro y la muerte. Las cartas a la izquierda tienen valor emocional; las de la derecha, valor intelectual. El inconsciente se encuentra generalmente abajo y a la izquierda." },
+  { icon:"❓", title:"Las Preguntas del Consultante", text:"Se le pide al consultante hacer 4 preguntas o más, eligiendo entre los Arcanos Menores un grupo de cartas. La posición que les dé revela mucho: horizontal = barreras autoimpuestas; vertical = búsqueda positiva; en cruz = conflictos." },
+  { icon:"🪞", title:"El Tarot como Espejo", text:"El Tarot actúa como un ESPEJO. Para el futuro: 'viniendo de donde tú vienes, si adoptas una actitud positiva, puedes lograr esto; si negativa, aquello.' La toma de consciencia conferida por el Tarot es un relámpago que actúa como Espejo del Espíritu." },
+];
+
+const studyItems = [
+  { icon:"👁️", title:"1. Memorización Objetiva", text:"MIRAR, OBSERVAR y VER cada Arcano objetivamente. Observar posiciones de manos, cuerpo, vestimentas, objetos, dirección de miradas, colores, 'errores'. Hasta poder ver desfilar las 78 cartas con los ojos cerrados." },
+  { icon:"🌙", title:"2. Desarrollo del Imaginario", text:"Imaginar el resto del dibujo más allá del rectángulo. Responder los enigmas de la carta: ¿Qué hay detrás del velo? ¿Hasta dónde llega el cordón? ¿Qué esconde el personaje bajo la mesa?" },
+  { icon:"🎨", title:"3. Trabajo con los Colores", text:"Eliminar 9 colores de la atención y concentrarse en uno solo. Sentir la vibración del color. Integrarlo al espíritu. Realizarlo sucesivamente con los 10 colores del Tarot." },
+  { icon:"🔥", title:"4. Inoculación de Cartas", text:"Los Arcanos memorizados deben vivir en nuestro espíritu. Visualizar al personaje, hablarle, bailar con él. Fusionarse con el Arcano. Cada uno vivirá al interior de nuestra sangre cambiando de significado según los órganos visitados." },
+];
+
+// ─── RENDER ─────────────────────────────────────────────────────────────────
+
+function buildStars() {
+  const container = document.getElementById('stars');
+  for (let i = 0; i < 80; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2 + 0.5;
+    s.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;width:${size}px;height:${size}px;opacity:${(Math.random()*.7+.2)};animation-duration:${(2+Math.random()*4).toFixed(1)}s;animation-delay:${(Math.random()*3).toFixed(1)}s`;
+    container.appendChild(s);
+  }
+}
+
+function buildTimeline() {
+  const el = document.getElementById('timeline');
+  el.innerHTML = timeline.map(t => `
+    <div class="timeline-item">
+      <div class="timeline-year">${t.year}</div>
+      <p class="timeline-text">${t.text}</p>
+    </div>`).join('');
+}
+
+function buildFeats() {
+  const el = document.getElementById('feat-grid');
+  el.innerHTML = feats.map(f => `
+    <div class="feat-card">
+      <div class="feat-head"><span class="feat-icon">${f.icon}</span><span class="feat-title">${f.title}</span></div>
+      <p class="feat-text">${f.text}</p>
+    </div>`).join('');
+}
+
+function buildArcanos() {
+  const el = document.getElementById('arcanos-grid');
+  el.innerHTML = arcanosMayores.map((a, i) => `
+    <button class="arcano-card" onclick="toggleArcano(${i})" id="ac-${i}">
+      <div class="arcano-num" style="color:${a.color}">${a.num}</div>
+      <div class="arcano-name">${a.name}</div>
+      <div class="arcano-sig">${a.sig}</div>
+    </button>`).join('');
+}
+
+function toggleArcano(i) {
+  const card = document.getElementById('ac-' + i);
+  card.classList.toggle('open');
+  if (card.classList.contains('open'))
+    card.style.borderColor = arcanosMayores[i].color;
+  else
+    card.style.borderColor = '';
+}
+
+function buildStudy() {
+  const el = document.getElementById('study-grid');
+  el.innerHTML = studyItems.map(s => `
+    <div class="study-card">
+      <span class="study-icon">${s.icon}</span>
+      <span class="study-title">${s.title}</span>
+      <p class="study-text">${s.text}</p>
+    </div>`).join('');
+}
+
+function buildPalos() {
+  const el = document.getElementById('palos-grid');
+  el.innerHTML = palos.map(p => `
+    <div class="palo-card" style="border-radius:8px;padding:20px 16px;border-top:3px solid ${p.color};border:1px solid ${p.color}44;background:linear-gradient(135deg,rgba(201,168,76,.07),transparent)">
+      <span class="palo-icon">${p.icon}</span>
+      <span class="palo-name" style="color:${p.color}">${p.nombre||p.name}</span>
+      <p class="palo-desc">${p.desc}</p>
+    </div>`).join('');
+}
+
+function buildNums() {
+  const el = document.getElementById('nums-grid');
+  el.innerHTML = nums.map(n => `
+    <div class="num-row">
+      <div class="num-circle">${n.n}</div>
+      <p class="num-desc">${n.desc}</p>
+    </div>`).join('');
+}
+
+function buildHonores() {
+  const el = document.getElementById('honores-grid');
+  el.innerHTML = honores.map(h => `
+    <div class="honor-card">
+      <span class="honor-icon">${h.icon}</span>
+      <span class="honor-title">${h.title}</span>
+      <p class="honor-desc">${h.desc}</p>
+    </div>`).join('');
+}
+
+function buildTirajes() {
+  const el = document.getElementById('tirajes-container');
+  el.innerHTML = tirajes.map((t, i) => `
+    <div class="tiraje-item">
+      <button class="tiraje-btn" onclick="toggleTiraje(${i})">
+        <div>
+          <div style="display:flex;align-items:center">
+            <span class="tiraje-num">${i+1}</span>
+            <span class="tiraje-title">${t.nombre}</span>
+          </div>
+          <p class="tiraje-subtitle">${t.desc}</p>
+        </div>
+        <span class="tiraje-arrow" id="arr-${i}">+</span>
+      </button>
+      <div class="tiraje-body" id="tb-${i}" style="padding:0 22px 18px;border-top:1px solid rgba(201,168,76,.15);padding-top:14px">
+        ${t.pasos.map(p => `<div class="tiraje-paso"><span class="tiraje-paso-bullet">✦</span><p class="tiraje-paso-text">${p}</p></div>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+function toggleTiraje(i) {
+  const body = document.getElementById('tb-' + i);
+  const arr  = document.getElementById('arr-' + i);
+  const open = body.style.display === 'block';
+  body.style.display = open ? 'none' : 'block';
+  arr.textContent = open ? '+' : '−';
+}
+
+function buildArte() {
+  const el = document.getElementById('arte-grid');
+  el.innerHTML = arteItems.map(a => `
+    <div class="arte-card">
+      <div class="arte-head"><span class="arte-icon">${a.icon}</span><span class="arte-title">${a.title}</span></div>
+      <p class="arte-text">${a.text}</p>
+    </div>`).join('');
+}
+
+// ─── NAV ────────────────────────────────────────────────────────────────────
+
+function showSection(idx) {
+  document.querySelectorAll('.section').forEach((s,i) => s.classList.toggle('active', i===idx));
+  document.querySelectorAll('.nav-btn').forEach((b,i) => b.classList.toggle('active', i===idx));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleMobile() {
+  document.getElementById('mobile-menu').classList.toggle('open');
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+
+buildStars();
+buildTimeline();
+buildFeats();
+buildArcanos();
+buildStudy();
+buildPalos();
+buildNums();
+buildHonores();
+buildTirajes();
+buildArte();
+</script>
+</body>
+</html>
